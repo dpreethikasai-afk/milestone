@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income & Expense Tracker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f4f9;
+            color: #333;
+        }
+
+        header {
+            background: #243b55;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        header p {
+            margin-top: 10px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .income {
+            border-top: 5px solid green;
+        }
+
+        .expense {
+            border-top: 5px solid red;
+        }
+
+        .balance {
+            border-top: 5px solid blue;
+        }
+
+        .form-section, .history {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #243b55;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            margin-top: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #42617f;
+        }
+
+        #transaction-list {
+            list-style: none;
+        }
+
+        #transaction-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+            flex-wrap: wrap;
+        }
+
+        .income-text {
+            color: green;
+        }
+
+        .expense-text {
+            color: red;
+        }
+
+        .delete-btn {
+            background: red;
+            margin: 0;
+        }
+
+        #error-message {
+            color: red;
+            margin-top: 10px;
+        }
+
+        #empty-message {
+            color: gray;
+            text-align: center;
+            padding: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Income & Expense Tracker</h1>
+        <p>Manage Your Money Easily</p>
+    </header>
+
+    <main>
+
+        <!-- Summary Section -->
+        <section class="summary">
+
+            <div class="card income">
+                <h3>Total Income</h3>
+                <p>₹<span id="total-income">0.00</span></p>
+            </div>
+
+            <div class="card expense">
+                <h3>Total Expenses</h3>
+                <p>₹<span id="total-expenses">0.00</span></p>
+            </div>
+
+            <div class="card balance">
+                <h3>Balance</h3>
+                <p>₹<span id="balance">0.00</span></p>
+            </div>
+
+        </section>
+
+        <!-- Add Transaction -->
+        <section class="form-section">
+
+            <h2>Add Transaction</h2>
+
+            <form id="transaction-form">
+
+                <label for="description">Description</label>
+                <input type="text" id="description"
+                    placeholder="Enter description" required>
+
+                <label for="amount">Amount</label>
+                <input type="number" id="amount"
+                    placeholder="Enter amount"
+                    min="0.01" step="0.01" required>
+
+                <label for="type">Transaction Type</label>
+                <select id="type">
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+
+                <label for="category">Category</label>
+                <input type="text" id="category"
+                    placeholder="Enter category" required>
+
+                <label for="date">Date</label>
+                <input type="date" id="date" required>
+
+                <button type="submit">Add Transaction</button>
+
+                <p id="error-message"></p>
+
+            </form>
+
+        </section>
+
+        <!-- Transaction History -->
+        <section class="history">
+
+            <h2>Transaction History</h2>
+
+            <p id="empty-message">
+                No transactions yet. Add one above!
+            </p>
+
+            <ul id="transaction-list"></ul>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Income & Expense Tracker Project</p>
+    </footer>
+
+    <script>
+
+        // Get HTML elements
+        const form = document.getElementById("transaction-form");
+
+        const descriptionInput = document.getElementById("description");
+        const amountInput = document.getElementById("amount");
+        const typeInput = document.getElementById("type");
+        const categoryInput = document.getElementById("category");
+        const dateInput = document.getElementById("date");
+
+        const incomeDisplay = document.getElementById("total-income");
+        const expenseDisplay = document.getElementById("total-expenses");
+        const balanceDisplay = document.getElementById("balance");
+
+        const transactionList = document.getElementById("transaction-list");
+        const emptyMessage = document.getElementById("empty-message");
+        const errorMessage = document.getElementById("error-message");
+
+        // Load saved transactions
+        let transactions = JSON.parse(
+            localStorage.getItem("transactions")
+        ) || [];
+
+        // Set today's date
+        dateInput.value = new Date().toISOString().split("T")[0];
+
+        // Add transaction
+        form.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const description = descriptionInput.value.trim();
+            const amount = Number(amountInput.value);
+            const type = typeInput.value;
+            const category = categoryInput.value.trim();
+            const date = dateInput.value;
+
+            // Validate inputs
+            if (!description || !category || !date || !amountInput.value) {
+                errorMessage.textContent = "Please fill all fields.";
+                return;
+            }
+
+            if (!Number.isFinite(amount) || amount <= 0) {
+                errorMessage.textContent = "Enter a valid positive amount.";
+                return;
+            }
+
+            errorMessage.textContent = "";
+
+            const transaction = {
+                id: Date.now(),
+                description: description,
+                amount: amount,
+                type: type,
+                category: category,
+                date: date
+            };
+
+            transactions.push(transaction);
+
+            saveTransactions();
+
+            form.reset();
+
+            dateInput.value = new Date().toISOString().split("T")[0];
+
+            updateDisplay();
+
+        });
+
+        // Save data
+        function saveTransactions() {
+
+            localStorage.setItem(
+                "transactions",
+                JSON.stringify(transactions)
+            );
+
+        }
+
+        // Update summary
+        function updateDisplay() {
+
+            let totalIncome = 0;
+            let totalExpenses = 0;
+
+            transactions.forEach(function(transaction) {
+
+                if (transaction.type === "income") {
+                    totalIncome += transaction.amount;
+                } else {
+                    totalExpenses += transaction.amount;
+                }
+
+            });
+
+            let balance = totalIncome - totalExpenses;
+
+            incomeDisplay.textContent = totalIncome.toFixed(2);
+            expenseDisplay.textContent = totalExpenses.toFixed(2);
+            balanceDisplay.textContent = balance.toFixed(2);
+
+            // Clear old list
+            transactionList.replaceChildren();
+
+            emptyMessage.style.display =
+                transactions.length === 0 ? "block" : "none";
+
+            // Display transactions
+            transactions.forEach(function(transaction) {
+
+                const li = document.createElement("li");
+
+                const details = document.createElement("span");
+
+                details.textContent =
+                    transaction.description + " | " +
+                    transaction.category + " | " +
+                    transaction.date;
+
+                const amount = document.createElement("strong");
+
+                amount.textContent =
+                    (transaction.type === "income" ? "+" : "-") +
+                    "₹" + transaction.amount.toFixed(2);
+
+                amount.className =
+                    transaction.type === "income"
+                    ? "income-text"
+                    : "expense-text";
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-btn";
+
+                // Delete transaction
+                deleteButton.addEventListener("click", function() {
+
+                    transactions = transactions.filter(function(item) {
+                        return item.id !== transaction.id;
+                    });
+
+                    saveTransactions();
+                    updateDisplay();
+
+                });
+
+                li.append(details, amount, deleteButton);
+
+                transactionList.appendChild(li);
+
+            });
+
+        }
+
+        // Display saved transactions
+        updateDisplay();
+
+    </script>
+
+</body>
+</html>
