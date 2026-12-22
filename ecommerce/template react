@@ -1,0 +1,67 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Step 1: Load sales data
+data = pd.read_csv("sales.csv")
+
+print("E-COMMERCE SALES ANALYSIS")
+print("-------------------------")
+
+# Step 2: Display data
+print("\nSales Data:")
+print(data)
+
+# Step 3: Calculate revenue
+data["Revenue"] = data["Quantity"] * data["Price"]
+
+print("\nTotal Revenue:")
+print(data["Revenue"].sum())
+
+# Step 4: Best selling product by quantity
+product_sales = data.groupby("Product")["Quantity"].sum()
+
+print("\nProduct Sales:")
+print(product_sales)
+
+print("\nMost Sold Product:")
+print(product_sales.idxmax())
+
+# Step 5: Category-wise revenue
+category_revenue = data.groupby("Category")["Revenue"].sum()
+
+print("\nCategory-wise Revenue:")
+print(category_revenue)
+
+# Step 6: City-wise revenue
+city_revenue = data.groupby("City")["Revenue"].sum()
+
+print("\nCity-wise Revenue:")
+print(city_revenue)
+
+# Step 7: Monthly revenue
+monthly_revenue = data.groupby("Month")["Revenue"].sum()
+
+print("\nMonthly Revenue:")
+print(monthly_revenue)
+
+# Step 8: Create category chart
+category_revenue.plot(kind="bar", title="Category-wise Revenue")
+plt.xlabel("Category")
+plt.ylabel("Revenue")
+plt.tight_layout()
+plt.savefig("category_sales.png")
+plt.show()
+
+# Step 9: Create city chart
+city_revenue.plot(kind="bar", title="City-wise Revenue")
+plt.xlabel("City")
+plt.ylabel("Revenue")
+plt.tight_layout()
+plt.savefig("city_sales.png")
+plt.show()
+
+# Step 10: Save analysed data
+data.to_csv("analysed_sales.csv", index=False)
+
+print("\nSales Analysis Completed Successfully!")
